@@ -59,8 +59,9 @@ while (true)
     Console.WriteLine("8) Group Anagrams");
     Console.WriteLine("9) Remove Duplicates");
     Console.WriteLine("10) Longest Consecutive Sequence");
+    Console.WriteLine("11) Top K Frequent Elements");
     Console.WriteLine("0) Exit");
-    Console.Write("Select option (0-10): ");
+    Console.Write("Select option (0-11): ");
 
     var choice = Console.ReadLine()?.Trim();
 
@@ -240,6 +241,31 @@ while (true)
             Console.WriteLine($"Length of the longest consecutive sequence: {longestSequenceLength}");
             break;
 
+        case "11":
+            var topKNumbers = ReadInput<int>(int.TryParse, "numbers");
+            Console.WriteLine("Enter the value of k: ");
+            var kInput = Console.ReadLine() ?? string.Empty;
+            int k;
+
+            if (Int32.TryParse(kInput, out var kConverted))
+            {
+                k = kConverted;
+            }
+            else
+            {
+                Console.WriteLine("Wrong input for k, you have to enter a number.");
+                break;
+            }
+
+            var topKFrequentNumbers = TopKFrequent(topKNumbers, k);
+
+            Console.WriteLine($"Top {k} frequent elements:");
+
+            Console.WriteLine(string.Join(", ", topKFrequentNumbers));
+
+            break;
+
+
         case "0":
         case "q":
         case "exit":
@@ -247,7 +273,7 @@ while (true)
             return;
 
         default:
-            Console.WriteLine("Unknown option. Please choose 0-10.");
+            Console.WriteLine("Unknown option. Please choose 0-11.");
             break;
     }
 
@@ -501,6 +527,36 @@ static int LongestConsecutive(int[] numbers)
     }
 
     return longestStreak;
+}
+
+static int[] TopKFrequent(int[] numbers, int k)
+{
+    var frequencyMap = new Dictionary<int, int>();
+
+    var result = new PriorityQueue<int, int>();
+
+    foreach (var number in numbers)
+    {
+        if (frequencyMap.ContainsKey(number))
+        {
+            frequencyMap[number]++;
+        }
+        else
+        {
+            frequencyMap[number] = 1;
+        }
+    }
+
+    foreach (var kvp in frequencyMap)
+    {
+        result.Enqueue(kvp.Key, kvp.Value);
+        if (result.Count > k)
+        {
+            result.Dequeue();
+        }
+    }
+
+    return result.UnorderedItems.Select(item => item.Element).ToArray();
 }
 
 
